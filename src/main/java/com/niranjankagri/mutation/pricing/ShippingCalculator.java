@@ -38,8 +38,8 @@ public final class ShippingCalculator {
         return fee;
     }
 
-    /** Kilograms, rounded up: 1 g to 1,000 g is 1, 1,001 g is 2. */
+    /** Kilograms, rounded up: 1 g to 1,000 g is 1, 1,001 g is 2. Divides first: adding 999 g before the division overflows near the largest int. */
     static int startedKilograms(int weightGrams) {
-        return (weightGrams + GRAMS_PER_KG - 1) / GRAMS_PER_KG;
+        return (weightGrams - 1) / GRAMS_PER_KG + 1;
     }
 }

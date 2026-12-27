@@ -29,6 +29,9 @@ class ShippingCalculatorTest {
             // express is never free and costs double
             "50.00,      1000,  EXPRESS,  9.98",
             "50.00,      1001,  EXPRESS,  12.98",
+            // the largest int: rounding up to kilograms must not overflow into a negative fee
+            // 2,147,484 kg: 4.99 + 2,147,483 x 1.50
+            "49.99, 2147483647, STANDARD, 3221229.49",
     })
     void fee(String subtotal, int grams, ShippingSpeed speed, String expectedFee) {
         assertThat(shipping.feeCents(cents(subtotal), grams, speed)).isEqualTo(cents(expectedFee));
