@@ -7,7 +7,7 @@ and checking whether any test fails.
 | Suite | Tests | Line coverage (JaCoCo) | Mutants | Killed | Survived | Mutation score |
 |---|---:|---:|---:|---:|---:|---:|
 | `weak` | 15 | **100%** (91/91) | 81 | 42 | 39 | **52%** |
-| `strong` | 40 | **100%** (91/91) | 81 | 81 | 0 | **100%** |
+| `strong` | 41 | **100%** (91/91) | 81 | 81 | 0 | **100%** |
 
 Real run: PIT 1.30.2, `STRONGER` mutators, JUnit 6.1.3, Java 21. About 50 seconds per suite locally.
 CI runs both suites and fails the build if the strong suite lets a single mutant survive.
@@ -65,6 +65,14 @@ All of these are in [`src/test/java/.../strong`](src/test/java/com/niranjankagri
 - **Work expected values out by hand.** `OrderPricerTest` writes each receipt's arithmetic in a comment, so a reviewer
   can check the expectation without running the code.
 
+## What a 100% mutation score does not show
+
+PIT changes the code that is there; it does not try inputs nobody thought of. With all 81 mutants killed, the strong
+suite still missed a real bug: `ShippingCalculator` rounded up with `(grams + 999) / 1000`, which overflows `int` for
+weights near its maximum, so a parcel of 2,147,483,647 g got a **negative** fee (-3,221,219.51 instead of
+3,221,229.49). It now divides first, and a row at the largest `int` keeps it that way. The mutant counts are the same
+before and after the fix. Extreme values still need their own test, or a property-based test that generates them.
+
 ## DEFAULTS vs STRONGER mutators
 
 PIT's mutator group is a property (`-Dmutators=`). Measured on this code:
@@ -116,7 +124,7 @@ Reports: `target/pit-reports/index.html` (mutants) and `target/site/jacoco/index
 ```
 src/main/java/.../cart        Cart, CartLine
 src/main/java/.../pricing     DiscountPolicy, ShippingCalculator, CouponValidator, OrderPricer and their types
-src/test/java/.../strong      40 tests: boundaries, exact values, side effects
+src/test/java/.../strong      41 tests: boundaries, exact values, side effects
 src/test/java/.../weak        15 tests: same lines covered, weak assertions (kept on purpose)
 src/test/java/.../testdata    Amounts, CartBuilder, CouponBuilder, PricingFixture
 scripts/pit_summary.py        Coverage + mutation summary in Markdown (CI job summary)
